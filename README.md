@@ -2,20 +2,20 @@
 
 A polar-coordinate drawing engine built on top of Ti*k*Z to typeset **Astronymic**, a constructed geometric writing system modeled after star constellations.
 
-Every glyph consist of a primary linear or polygonal link connecting two main fourn-pointed stars, enriched with diacritic sub-stars, double bonds, or slash marks. The package includes automatic left-to-right orientation normalization so diacritics remain legible regardless of the stroke angle.
+Every glyph consists of a primary linear or polygonal link connecting two main four-pointed stars, enriched with diacritic sub-stars, double bonds, or slash marks. The package includes automatic left-to-right orientation normalization so diacritics remain legible regardless of the stroke angle.
 
 ## Features
 
-- **Complete Alphabet:** Full support for `A-Z`, `Ñ` (`\astroNN`), and word-separation bridges (`\astrospace`).
-- **Polar Coordinate Syntax:** Chain glyphs naturaly in any direction (`0º` to `360º`) using automatic coordinate anchors (`astroend` and `astroprev`) or custom saved waypoints (`\astrosave`).
+- **Complete Alphabet:** Full support for `A–Z`, `Ñ` (`\astroNN`), and word-separation bridges (`\astrospace`).
+- **Polar Coordinate Syntax:** Chain glyphs naturally in any direction (`0°` to `360°`) using automatic coordinate anchors (`astroend` and `astroprev`) or custom saved waypoints (`\astrosave`).
 - **Automatic Orientation Normalization:** Sub-stars, polygonal apexes, and slashes stay consistently oriented above or below the baseline even when drawing from right to left.
-- **Proportional Vector Scaling:** Scale entire constellations uniformly via `\begin{astronymic}[<scale>]` without distorting star sizes or stoke gaps.
-- **Typographic Name Macro:** Includes `\Astronymic` to render the stylized script name directly inside a regular text or headings.
+- **Proportional Vector Scaling:** Scale entire constellations uniformly via `\begin{astronymic}[<scale>]` without distorting star sizes or stroke gaps.
+- **Typographic Name Macro:** Includes `\Astronymic` to render the stylized script name directly inside regular text or headings.
 
 ## Installation
 
 1. Download `astronymic.sty` from this repository.
-2. Place it either in the same folder as your main `.tex` file or inside your local TeX tree (e.g., `textmf/tex/astronymic/`).
+2. Place it either in the same folder as your main `.tex` file or inside your local TeX tree (e.g., `texmf/tex/latex/astronymic/`).
 3. Load the package in your preamble:
 
 ```latex
@@ -37,7 +37,6 @@ Every glyph consist of a primary linear or polygonal link connecting two main fo
 \usepackage{astronymic}
 
 \begin{document}
-
 	\begin{astronymic}
 		% Origin marker and first letter
 		\astrostart {0,0}
@@ -54,15 +53,15 @@ Every glyph consist of a primary linear or polygonal link connecting two main fo
 
 ## Documentation
 
-For the full glyph table. reading rules, multi-word examples, and internal geometry parameters, check out the compiled manual in this repository:
+For the full glyph table, reading rules, multi-word examples, and internal geometry parameters, check out the compiled manual in this repository:
 - **[`AstroNymic/astronymic-documentation.pdf`](AstroNymic/astronymic-documentation.pdf)** (Full documentation & visual reference)
 - **[`AstroNymic/astronymic-documentation.tex`](AstroNymic/astronymic-documentation.tex)** (Documentation source file)
 
-## Credits & Attributions
+## Credits & Attribution
 
-- **Original Script Design** The *Astronymic* writing system, its visual grammar, and glyph structure were created by **The Alchemy Book** ([@thealchemybook on TikTok](https://www.tiktok.com/@thealchemybook) | [@the_alchemy_book on Instagram](https://www.instagram.com/the_alchemy_book/)).
+- **Original Script Design:** The *Astronymic* writing system, its visual grammar, and glyph structure were created by **The Alchemy Book** ([@thealchemybook on TikTok](https://www.tiktok.com/@thealchemybook) | [@the_alchemy_book on Instagram](https://www.instagram.com/the_alchemy_book/)).
 - **LaTeX Package & Documentation:** Developed by **Ashira**.
 
 ## License
 
-This package is relased under the [LaTeX Project Public License (LPPL) v1.3c](https://www.latex-project.org/lppl/).
+This package is released under the [LaTeX Project Public License (LPPL) v1.3c](https://www.latex-project.org/lppl/).
