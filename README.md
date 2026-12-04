@@ -55,8 +55,8 @@ Every glyph consist of a primary linear or polygonal link connecting two main fo
 ## Documentation
 
 For the full glyph table. reading rules, multi-word examples, and internal geometry parameters, check out the compiled manual in this repository:
-- **[`AstroNymic/astronymic-documentation.pdf`](astronymic-documentation.pdf)** (Full documentation and visual reference)
-- **[`AstroNymic/astronymic-documentation.tex`](astronymic-documentation.tex)** (Documentation source file)
+- **[`AstroNymic/astronymic-documentation.pdf`](AstroNymic/astronymic-documentation.pdf)** (Full documentation & visual reference)
+- **[`AstroNymic/astronymic-documentation.tex`](AstroNymic/astronymic-documentation.tex)** (Documentation source file)
 
 ## Credits & Attributions
 
