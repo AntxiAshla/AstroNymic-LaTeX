@@ -1,0 +1,367 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{astronymic}[2026/11/30 v0.1 Astronymic]
+
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\RequirePackage{environ}
+\RequirePackage{xspace}
+\usetikzlibrary{shapes.geometric, calc}
+
+% Caja dedicada para escalar dibujo
+\newsavebox{\astro@box}
+
+% Entorno propio
+\NewEnviron{astronymic}[1][1]{%
+	\scalebox{#1}{%
+		\begin{tikzpicture}%
+			\BODY
+		\end{tikzpicture}%
+	}%
+}
+
+% Valores por defecto
+\newcommand{\astro@mainsize}{10pt}
+\newcommand{\astro@subsize}{6pt}
+\newcommand{\astro@offset}{6.5pt}
+\newcommand{\astro@shorten}{8pt}
+\newcommand{\astro@circle}{7pt}
+\newcommand{\astro@polydist}{16pt}
+\newcommand{\astro@doublesep}{1.2pt}
+\newcommand{\astro@slashlen}{5.5pt}
+\newcommand{\astro@dashspace}{2.5pt}
+
+\tikzset{
+	main star/.style={
+		star,							% Forma de estrella
+		star points=4,					% Estrella de 4 puntas
+		star point ratio=2.4,			% Como de afiladas son las puntas
+		draw=black,						% Color del borde
+		fill=white,						% Color del interior
+		line width=0.6pt,				% Grosor del borde
+		inner sep=0pt,					% Sin margen interno
+		minimum size=\astro@mainsize	% Tamaño de estrella
+	},
+	line astro/.style={
+		line width=0.75pt,				% Grosor de la linea que une estrellas
+		line cap=round,					% Extremos redondeados
+		shorten <=\astro@shorten,		% Espacio entre la estrella final y la linea
+		shorten >=\astro@shorten		% Espacio entre la linea y la estrella inicial
+	},
+	line space/.style={
+		line width=0.75pt,
+		line cap=round,
+		dash pattern=on \astro@dashspace off \astro@dashspace,
+		shorten <=\astro@shorten,
+		shorten >=\astro@shorten
+	},
+	sub star/.style={
+		star,
+		star points=4,
+		star point ratio=2.2,
+		draw=black,
+		fill=white,
+		inner sep=0pt,
+		minimum size=\astro@subsize
+	}
+}
+
+% Logotipo tipografico \Astronymic
+\DeclareRobustCommand{\Astronymic}{%
+	A%
+	\kern-.06em\raisebox{.22ex}{s}%
+	\kern-.04em t%
+	\kern-.04em\raisebox{-.18ex}{r}%
+	\kern-.04em o%
+	\kern-.04em\raisebox{.18ex}{N}%
+	\kern-.04em\raisebox{-.22ex}{y}%
+	\kern-.03em m%
+	\kern-.03em\raisebox{.18ex}{i}%
+	\kern-.04em c%
+	\xspace%
+}
+
+% Comando con 2 argumentos: #1 es el punto inicial, #2 es el punto final
+\newcommand{\bsegment}[2]{%
+	\draw[line astro] (#1) -- (#2);
+	\node[main star] at (#1) {};
+	\node[main star] at (#2) {};
+}
+
+% Macro interna que orienta tiempre el segmento de izquierda astro@L a derecha astro@R
+% #1 = punto de inicio, #2 = punto fin, #3 = estrellas secundarias a dibujar
+\newcommand{\astro@segment}[4]{%
+	\coordinate (astro@p1) at (#1);
+	\coordinate (astro@p2) at ($(astro@p1)+({#2}:{#3})$);
+	\coordinate (astroprev) at (astro@p1);
+	\coordinate (astroend) at (astro@p2);
+	\draw[line astro] (astro@p1) -- (astro@p2);
+	\pgfmathparse{int(cos(#2) >= 0 ? 1 : -1)}%
+	\let\dir\pgfmathresult
+	\ifnum\dir=1\relax
+		\coordinate (astro@L) at (astro@p1);
+		\coordinate (astro@R) at (astro@p2);
+	\else
+		\coordinate (astro@L) at (astro@p2);
+		\coordinate (astro@R) at (astro@p1);
+	\fi
+	#4
+	\node[main star] at (astro@p1) {};
+	\node[main star] at (astro@p2) {};
+}
+
+% Linea doble
+\newcommand{\astro@doublesegment}[4]{%
+	\coordinate (astro@p1) at (#1);
+	\coordinate (astro@p2) at ($(astro@p1)+({#2}:{#3})$);
+	\coordinate (astroprev) at (astro@p1);
+	\coordinate (astroend) at (astro@p2);
+	\draw[line astro] ($(astro@p1)!\astro@doublesep!90:(astro@p2)$) -- ($(astro@p2)!\astro@doublesep!-90:(astro@p1)$);
+	\draw[line astro] ($(astro@p1)!\astro@doublesep!-90:(astro@p2)$) -- ($(astro@p2)!\astro@doublesep!90:(astro@p1)$);
+	\pgfmathparse{int(cos(#2) >= 0 ? 1 : -1)}%
+	\let\dir\pgfmathresult
+	\ifnum\dir=1\relax
+		\coordinate (astro@L) at (astro@p1);
+		\coordinate (astro@R) at (astro@p2);
+	\else
+		\coordinate (astro@L) at (astro@p2);
+		\coordinate (astro@R) at (astro@p1);
+	\fi
+	#4
+	\node[main star] at (astro@p1) {};
+	\node[main star] at (astro@p2) {};
+}
+
+% Comando rapido para colocar estrella secundaria
+% #1 = posicion a lo largo de la linea (0.0 a 1.0)
+% #2 = distancia vertical (+ arriba, -abajo)
+\newcommand{\astro@mark}[2]{%
+	\node[sub star, minimum size=\astro@subsize] at ($(astro@L)!#1!(astro@R)!#2!90:(astro@R)$) {};
+}
+
+% Guardar estrella
+\newcommand{\astrosave}[1]{%
+	\coordinate (#1) at (astroend);
+}
+
+% Vocales
+\newcommand{\astroA}[3]{\astro@segment{#1}{#2}{#3}{}}
+\newcommand{\astroE}[3]{\astro@segment{#1}{#2}{#3}{\astro@mark{0.5}{\astro@offset}}}
+\newcommand{\astroI}[3]{\astro@segment{#1}{#2}{#3}{\astro@mark{0.5}{-\astro@offset}}}
+\newcommand{\astroO}[3]{\astro@segment{#1}{#2}{#3}{\astro@mark{0.3333}{\astro@offset}\astro@mark{0.6666}{\astro@offset}}}
+\newcommand{\astroU}[3]{\astro@segment{#1}{#2}{#3}{\astro@mark{0.3333}{-\astro@offset}\astro@mark{0.6666}{-\astro@offset}}}
+
+% Estrella inicial
+\newcommand{\astrostart}[1]{%
+	\draw[line width=0.7pt] (#1) circle (\astro@circle);
+}
+
+% B: Triangulo arriba con estrella en vertice
+\newcommand{\astroB}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\coordinate (astro@top) at ($(astro@L)!0.5!(astro@R)!\astro@polydist!90:(astro@R)$);
+		\draw[line width=0.75pt, line cap=round, shorten <=\astro@shorten, shorten >=\astro@shorten] (astro@L) -- (astro@top);
+		\draw[line width=0.75pt, line cap=round, shorten <=\astro@shorten, shorten >=\astro@shorten] (astro@top) -- (astro@R);
+		\node[main star, minimum size=\astro@mainsize] at (astro@top) {};
+	}
+}
+
+% C: Triangulo abajo con estrella en vertice
+\newcommand{\astroC}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\coordinate (astro@bot) at ($(astro@L)!0.5!(astro@R)!-\astro@polydist!90:(astro@R)$);
+		\draw[line width=0.75pt, line cap=round, shorten <=\astro@shorten, shorten >=\astro@shorten] (astro@L) -- (astro@bot);
+		\draw[line width=0.75pt, line cap=round, shorten <=\astro@shorten, shorten >=\astro@shorten] (astro@bot) -- (astro@R);
+		\node[main star, minimum size=\astro@mainsize] at (astro@bot) {};
+	}
+}
+
+% P: Triangulo arriba con estrella en vertice y estrella en medio
+\newcommand{\astroP}[3]{%
+	\astroB{#1}{#2}{#3}%
+	\node[sub star, minimum size=\astro@subsize] at ($(astro@L)!0.5!(astro@R)!{\astro@polydist/3}!90:(astro@R)$) {};
+}
+
+% Q: Triangulo abajo con estrella en verice y estrella en medio
+\newcommand{\astroQ}[3]{%
+	\astroC{#1}{#2}{#3}%
+	\node[sub star, minimum size=\astro@subsize] at ($(astro@L)!0.5!(astro@R)!{-\astro@polydist/3}!90:(astro@R)$) {};
+}
+
+% H: Trapecio con estrella en ambos vertices
+\newcommand{\astroH}[4][u]{%
+	\astro@segment{#2}{#3}{#4}{%
+		\if d#1\relax
+			\def\astro@hdir{-1}%
+		\else
+			\def\astro@hdir{1}%
+		\fi
+		\coordinate (astro@t1) at ($(astro@L)!0.25!(astro@R)!{\astro@hdir*\astro@polydist}!90:(astro@R)$);
+		\coordinate (astro@t2) at ($(astro@L)!0.75!(astro@R)!{\astro@hdir*\astro@polydist}!90:(astro@R)$);
+		\draw[line width=0.75pt, line cap=round, shorten <=\astro@shorten, shorten >=\astro@shorten] (astro@L) -- (astro@t1);
+		\draw[line width=0.75pt, line cap=round, shorten <=\astro@shorten, shorten >=\astro@shorten] (astro@t1) -- (astro@t2);
+		\draw[line width=0.75pt, line cap=round, shorten <=\astro@shorten, shorten >=\astro@shorten] (astro@t2) -- (astro@R);
+		\node[main star, minimum size=\astro@mainsize] at (astro@t1) {};
+		\node[main star, minimum size=\astro@mainsize] at (astro@t2) {};
+	}
+}
+
+
+% D
+\newcommand{\astroD}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.2}{\astro@offset},
+		\astro@mark{0.4}{-\astro@offset},
+		\astro@mark{0.6}{\astro@offset},
+		\astro@mark{0.8}{-\astro@offset}
+	}
+}
+
+% F
+\newcommand{\astroF}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.25}{-\astro@offset},
+		\astro@mark{0.5}{\astro@offset},
+		\astro@mark{0.75}{\astro@offset}
+	}
+}
+
+% G
+\newcommand{\astroG}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.25}{-\astro@offset},
+		\astro@mark{0.5}{-\astro@offset},
+		\astro@mark{0.75}{-\astro@offset}
+	}
+}
+
+% J
+\newcommand{\astroJ}[3]{%
+	\astroI{#1}{#2}{#3}
+}
+
+% K
+\newcommand{\astroK}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.3333}{\astro@offset},
+		\astro@mark{0.6666}{\astro@offset},
+		\astro@mark{0.6666}{-\astro@offset}
+	}
+}
+
+% L
+\newcommand{\astroL}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.3333}{-\astro@offset},
+		\astro@mark{0.6666}{\astro@offset},
+		\astro@mark{0.6666}{-\astro@offset}
+	}
+}
+
+% M
+\newcommand{\astroM}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.25}{\astro@offset},
+		\astro@mark{0.5}{-\astro@offset},
+		\astro@mark{0.75}{\astro@offset}
+	}
+}
+
+% N
+\newcommand{\astroN}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.25}{-\astro@offset},
+		\astro@mark{0.5}{\astro@offset},
+		\astro@mark{0.75}{-\astro@offset}
+	}
+}
+
+% Ñ
+\newcommand{\astroNN}[3]{%
+	\astro@doublesegment{#1}{#2}{#3}{%
+		\astro@mark{0.25}{-\astro@offset},
+		\astro@mark{0.5}{\astro@offset},
+		\astro@mark{0.75}{-\astro@offset}
+	}
+}
+
+% R
+\newcommand{\astroR}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.5}{\astro@offset},
+		\astro@mark{0.5}{-\astro@offset}
+	}
+}
+
+% S
+\newcommand{\astroS}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.25}{\astro@offset},
+		\astro@mark{0.5}{-\astro@offset},
+		\astro@mark{0.75}{-\astro@offset}
+	}
+}
+
+% T
+\newcommand{\astroT}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.3333}{\astro@offset},
+		\astro@mark{0.6666}{-\astro@offset}
+	}
+}
+
+% V
+\newcommand{\astroV}[3]{%
+	\astro@doublesegment{#1}{#2}{#3}{}
+}
+
+% W
+\newcommand{\astroW}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\coordinate (astro@w1) at ($(astro@L)!0.44!(astro@R)$);
+		\coordinate (astro@w2) at ($(astro@L)!0.56!(astro@R)$);
+		\draw[line width=0.75pt, line cap=round] ($(astro@w1)!\astro@slashlen!60:(astro@R)$) -- ($(astro@w1)!\astro@slashlen!-120:(astro@R)$);
+		\draw[line width=0.75pt, line cap=round] ($(astro@w2)!\astro@slashlen!60:(astro@R)$) -- ($(astro@w2)!\astro@slashlen!-120:(astro@R)$);
+	}%
+}
+
+% X
+\newcommand{\astroX}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.1666}{-\astro@offset},
+		\astro@mark{0.3333}{\astro@offset},
+		\astro@mark{0.5}{-\astro@offset},
+		\astro@mark{0.6666}{\astro@offset},
+		\astro@mark{0.8333}{-\astro@offset}
+	}
+}
+
+% Y
+\newcommand{\astroY}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.3333}{\astro@offset},
+		\astro@mark{0.3333}{-\astro@offset},
+		\astro@mark{0.6666}{-\astro@offset}
+	}
+}
+
+% Z
+\newcommand{\astroZ}[3]{%
+	\astro@segment{#1}{#2}{#3}{%
+		\astro@mark{0.25}{\astro@offset},
+		\astro@mark{0.5}{\astro@offset},
+		\astro@mark{0.75}{\astro@offset}
+	}
+}
+
+% Espacio
+\newcommand{\astrospace}[3]{%
+	\coordinate (astro@p1) at (#1);
+	\coordinate (astro@p2) at ($(astro@p1)+({#2}:{#3})$);
+	\coordinate (astroprev) at (astro@p1);
+	\coordinate (astroend) at (astro@p2);
+	\draw[line space] (astro@p1) -- (astro@p2);
+	\node[main star] at (astro@p1) {};
+	\node[main star] at (astro@p2) {};
+}
+
+\endinput

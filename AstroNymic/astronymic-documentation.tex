@@ -1,0 +1,419 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.2cm,right=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{astronymic}
+
+% --- CODE LISTING STYLING ---
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{codeframe}{RGB}{215,220,228}
+\definecolor{keywordcol}{RGB}{0,92,175}
+\definecolor{commentcol}{RGB}{106,115,125}
+
+\lstset{
+	language=[LaTeX]TeX,
+	backgroundcolor=\color{codebg},
+	frame=single,
+	rulecolor=\color{codeframe},
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{keywordcol}\bfseries,
+	commentstyle=\color{commentcol}\itshape,
+	breaklines=true,
+	xleftmargin=6pt,
+	xrightmargin=6pt,
+	framexleftmargin=4pt,
+	framexrightmargin=4pt,
+	morekeywords={
+		Astronymic,astronymic,astrostart,astrosave,astrospace,astroA,astroB,astroC,astroD,astroE,astroF,astroG,astroH,astroI,astroJ,astroK,astroL,astroM,astroN,astroNN,astroO,astroP,astroQ,astroR,astroS,astroT,astroU,astroV,astroW,astroX,astroY,astroZ
+	}
+}
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=keywordcol,
+	urlcolor=keywordcol,
+	pdftitle={The astronymic Package Documentation},
+	pdfauthor={Ashira}
+}
+
+\title{\textbf{The \Astronymic Package}\\[4pt]
+	\large Typesetting Constellation-Based Script in \LaTeX\\[14pt]
+	\begin{astronymic}
+		\astrostart{0,0}
+		\astroA{0,0}{-160}{3.5}
+		\astroS{astroend}{-20}{3.5}
+		\astroT{astroprev}{-120}{3.5}
+		\astroR{astroend}{-5}{3.5}
+		\astroO{astroend}{20}{3.5}
+		\astroN{astroprev}{-20}{3.5}
+		\astroY{astroend}{-140}{3.5}
+		\astroM{astroend}{-40}{3.5}
+		\astroI{astroprev}{-135}{3.5}
+		\astroC{astroend}{130}{3.5}
+	\end{astronymic}
+}
+
+\author{Ashira}
+\date{Version 0.1 --- December 2026}
+
+\begin{document}
+	
+	\maketitle
+	
+	\begin{abstract}
+		The \Astronymic package provides a polar-coordinate drawing engine built on top of Ti\textit{k}Z to typeset \textit{Astronymic}, a constructed geometric writing system created by \href{https://www.tiktok.com/@thealchemybook}{@thealchemybook} and modeled after star constellations. Every glyph consists of primary linear or polygonal link connecting two main four-pointed stars, enriched with diacritic sub-stars, double bonds, or slash marks. Automatic orientation normalization ensures legibility regardless of strike direction.
+	\end{abstract}
+	
+	\tableofcontents
+	\vspace{1em}
+	
+	% ======================================================
+	\section{Installation and Dependencies}
+	% ======================================================
+	
+	To use \texttt{astronymic}, place \texttt{astronymic.sty} either in the same directory as your main \texttt{.tex} file or inside your local \TeX\ tree (e.g., \texttt{texmf/tex/latex/astronymic/}). Load the package in your preamble:
+	
+	\begin{lstlisting}
+\usepackage{astronymic}
+	\end{lstlisting}
+	
+	The package automatically loads the following dependencies:
+	\begin{itemize}
+		\item \texttt{tikz} (along with the \texttt{shapes.geometric} and \texttt{calc} libraries)
+		\item \texttt{graphicx} (for proportional vector scaling)
+		\item \texttt{environ} (for capturing environment bodies cleanly)
+		\item \texttt{xspace} (for trailing spacing after the \texttt{Astronymic} command)
+	\end{itemize}
+	
+	% ======================================================
+	\section{Reading Rules and Script Mechanics}
+	% ======================================================
+	
+	\Astronymic words are structured as connected constellations rather than linear strings of isolated characters. Reading and composing a word follows four structural principles:
+	
+	\begin{enumerate}
+		\item \textbf{Origin Marker (\texttt{\textbackslash astrostart}):} Every standalone word or sentence begins at a designated anchor star encircled by a thin ring. This circle marks the entry node where reading starts.
+		\item \textbf{Continuous Path, Branching, and Reading Order:} Subsequent glyphs chain from the endpoint of the previous stroke (\texttt{astroend}) or branch off from an earlier star (\texttt{astroprev} or a custom saved coordinate) to form star-cluster constellations. Whenever a node forks into two or more branches, the paths are always read in \textbf{clockwise order}.
+		\item \textbf{Left-to-Right Visual Normalization:} Although a glyph may be drawn in any polar direction ($0^\circ$ to $360^\circ$), its internal diacritics (sub-stars above or below the baseline, polygonal apexes, and slashes) are automatically oriented relative to a normalized left-to-right vector ($\cos\theta \ge 0$). Consequently, ``above'' and ``below'' remain consistent even when a stroke travels from right to left (such as $150^\circ$ or $180^\circ$).
+		\item \textbf{Word Separation (\texttt{\textbackslash astrospace}):} Words within a continuous multi-word constellation are linked via a dashed stellar bridge rather than a solid line.
+	\end{enumerate}
+	
+	% ======================================================
+	\section{Environment and Coordinate Memory}
+	% ======================================================
+	
+	\subsection{The \texttt{astronymic} Environment}
+	
+	All Astronymic glyphs must be placed inside the \texttt{astronymic} environment. It accepts one optional numeric argument specifying a uniform scaling factor (defaulting to \texttt{1}):
+	
+	\begin{lstlisting}
+\begin{astronymic}[<scale>]
+	% Glyphs and markers
+\end{astronymic}
+	\end{lstlisting}
+	
+	Because scaling is applied to the entire rendered box via \texttt{\textbackslash scalebox}, star sizes, stroke widths, gap shortenings, and segment lengths scale proportionally without distorting internal spacing.
+	
+	\subsection{Polar Syntax and Automatic Anchors}
+	
+	Every letter command shares a uniform three-argument polar syntax:
+	
+	\begin{center}
+		\texttt{\textbackslash astro<Letter>\{<origin>\}\{<angle>\}\{<distance>\}}
+	\end{center}
+	
+	\begin{itemize}
+		\item \texttt{<origin>}: Starting coordinate, given as an explicit pair \texttt{x,y} or a named Ti\textit{k}Z coordinate.
+		\item \texttt{<angle>}: Direction in degrees ($0$ points right, $90$ points up, $180$ points left, $-90$ points down).
+		\item \texttt{<distance>}: Segment length in Ti\textit{k}Z default units (\texttt{cm} unless changed). Values between \texttt{1.5} and \texttt{3} work best at scale \texttt{1}.
+	\end{itemize}
+	
+	Whenever any letter or space command is executed, the package automatically updates two global coordinate anchors:
+	\begin{itemize}
+		\item \texttt{astroprev}: Stores the starting star (\texttt{<origin>}) of the glyph just drawn.
+		\item \texttt{astroend}: Stores the ending star of the glyph just drawn.
+	\end{itemize}
+	
+	\subsection{Auxiliary Commands}
+	
+	\begin{description}
+		\item[\texttt{\textbackslash astrostart\{<coord>\}}] Draws the initialization circle around the star at \texttt{<coord>}. Usually placed immediately after the first letter of a word using the same starting coordinate.
+		\item[\texttt{\textbackslash astrosave\{<name>\}}] Saves the current \texttt{astroend} position under a custom coordinate label \texttt{<name>}, allowing you to return to a distant star later when building complex multi-branch constellations.
+		\item[\texttt{\textbackslash astrospace\{<origin>\}\{<angle>\}\{<distance>\}}] Draws a dashed connecting segment between two main stars and updates both \texttt{astroprev} and \texttt{astroend}. Used to separate words within a single constellation.
+		\item[\texttt{\textbackslash Astronymic}] Typesets the stylized \Astronymic name in regular text (outside the \texttt{astronymic} drawing environment).
+	\end{description}
+	
+	% ======================================================
+	\section{Complete Glyph Reference}
+	% ======================================================
+	
+	\subsection{Vowels}
+	
+	The five vowels consist of a single straight baseline with zero, one or two secondary sub-stars positioned above or below the segment.
+	
+	\begin{center}
+		\begin{tabular}{>{\ttfamily}l c c l}
+			\toprule
+			\textrm{\textbf{Command}} & \textbf{Letter} & \textbf{Glyph} & \textbf{Visual Description} \\
+			\midrule
+			\textbackslash astroA\{0,0\}\{0\}\{2.2\} & A &%
+				\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroA{0,0}{0}{2.2}\end{astronymic}} &%
+				Plain baseline, no sub-stars \\[12pt]
+			\textbackslash astroE\{0,0\}\{0\}\{2.2\} & E &%
+				\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroE{0,0}{0}{2.2}\end{astronymic}} &%
+				One sub-star centered above \\[12pt]
+			\textbackslash astroI\{0,0\}\{0\}\{2.2\} & I &%
+				\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroI{0,0}{0}{2.2}\end{astronymic}} &%
+				One sub-star centered below \\[12pt]
+			\textbackslash astroO\{0,0\}\{0\}\{2.2\} & O &%
+				\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroO{0,0}{0}{2.2}\end{astronymic}} &%
+				Two sub-stars above ($1/3$ and $2/3$) \\[12pt]
+			\textbackslash astroU\{0,0\}\{0\}\{2.2\} & U &%
+				\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroU{0,0}{0}{2.2}\end{astronymic}} &%
+				Two sub-stars below ($1/3$ and $2/3$) \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\subsection{Consonants and Special Glyphs}
+	
+	Consonants fall into three structural families: polygonal glyphs (\texttt{B}, \texttt{C}, \texttt{P}, \texttt{Q}, \texttt{H}), double-bond glyphs (\texttt{V}, \texttt{NN}), slash-marked glyphs (\texttt{W}), and multi-mark linear glyphs. Note that \texttt{\textbackslash astroH} accepts an optional orientation argument \texttt{[u]} (up, default) or \texttt{[d]} (down).
+	
+	\begin{longtable}{>{\ttfamily}l c c l}
+		\toprule
+		\textrm{\textbf{Command}} & \textbf{Letter} & \textbf{Glyph} & \textbf{Structural Notes} \\
+		\midrule
+		\endfirsthead
+		\toprule
+		\textrm{\textbf{Command}} & \textbf{Letter} & \textbf{Glyph} & \textbf{Structural Notes} \\
+		\midrule
+		\endhead
+		\bottomrule
+		\endfoot
+		
+		\textbackslash astroB & B &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroB{0,0}{0}{2.2}\end{astronymic}} &%
+			Upper triangle with apex main star \\[16pt]
+		\textbackslash astroC & C &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroC{0,0}{0}{2.2}\end{astronymic}} &%
+			Lower triangle with apex main star \\[16pt]
+		\textbackslash astroD & D &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroD{0,0}{0}{2.2}\end{astronymic}} &%
+			Four alternating sub-stars (up-down-up-down) \\[14pt]
+		\textbackslash astroF & F &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroF{0,0}{0}{2.2}\end{astronymic}} &%
+			Three sub-stars (down-up-up) \\[14pt]
+		\textbackslash astroG & G &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroG{0,0}{0}{2.2}\end{astronymic}} &%
+			Three sub-stars below ($1/4, 2/4, 3/4$) \\[14pt]
+		\textbackslash astroH & H &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroH{0,0}{0}{2.2}\end{astronymic}} &%
+			Upper trapezoid (default \texttt{[u]}) \\[16pt]
+		\textbackslash astroH[d] & H &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroH[d]{0,0}{0}{2.2}\end{astronymic}} &%
+			Lower trapezoid (downward variant) \\[16pt]
+		\textbackslash astroJ & J &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroJ{0,0}{0}{2.2}\end{astronymic}} &%
+			Allograph of \texttt{\textbackslash astroI} (one sub-star below) \\[14pt]
+		\textbackslash astroK & K &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroK{0,0}{0}{2.2}\end{astronymic}} &%
+			Sub-star up at $1/3$; pair up/down at $2/3$ \\[14pt]
+		\textbackslash astroL & L &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroL{0,0}{0}{2.2}\end{astronymic}} &%
+			Sub-star down at $1/3$; pair up/down at $2/3$ \\[14pt]
+		\textbackslash astroM & M &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroM{0,0}{0}{2.2}\end{astronymic}} &%
+			Three alternating sub-stars (up-down-up) \\[14pt]
+		\textbackslash astroN & N &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroN{0,0}{0}{2.2}\end{astronymic}} &%
+			Three alternating sub-stars (down-up-down) \\[14pt]
+		\textbackslash astroNN & Ñ &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroNN{0,0}{0}{2.2}\end{astronymic}} &%
+			Double bond + \texttt{N} sub-stars \\[14pt]
+		\textbackslash astroP & P &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroP{0,0}{0}{2.2}\end{astronymic}} &%
+			Upper triangle + centroid sub-star \\[16pt]
+		\textbackslash astroQ & Q &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroQ{0,0}{0}{2.2}\end{astronymic}} &%
+			Lower triangle + centroid sub-star \\[16pt]
+		\textbackslash astroR & R &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroR{0,0}{0}{2.2}\end{astronymic}} &%
+			Opposing vertical sub-stars at midpoint \\[14pt]
+		\textbackslash astroS & S &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroS{0,0}{0}{2.2}\end{astronymic}} &%
+			Three sub-stars (up-down-down) \\[14pt]
+		\textbackslash astroT & T &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroT{0,0}{0}{2.2}\end{astronymic}} &%
+			Two diagonal sub-stars (up at $1/3$, down at $2/3$) \\[14pt]
+		\textbackslash astroV & V &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroV{0,0}{0}{2.2}\end{astronymic}} &%
+			Double bond, no sub-stars \\[14pt]
+		\textbackslash astroW & W &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroW{0,0}{0}{2.2}\end{astronymic}} &%
+			Two forward slashes crossing midpoint \\[14pt]
+		\textbackslash astroX & X &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroX{0,0}{0}{2.2}\end{astronymic}} &%
+			Five alternating sub-stars (down-up-down-up-down) \\[14pt]
+		\textbackslash astroY & Y &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroY{0,0}{0}{2.2}\end{astronymic}} &%
+			Pair up/down at $1/3$; sub-star down at $2/3$ \\[14pt]
+		\textbackslash astroZ & Z &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astroZ{0,0}{0}{2.2}\end{astronymic}} &%
+			Three sub-stars above ($1/4, 2/4, 3/4$) \\[14pt]
+		\textbackslash astrospace & Space &%
+			\raisebox{-0.35\height}{\begin{astronymic}[0.85]\astrospace{0,0}{0}{2.2}\end{astronymic}} &%
+			Dashed line, no sub-stars \\
+	\end{longtable}
+	
+	% ======================================================
+	\section{Usage Examples}
+	% ======================================================
+	
+	\subsection{Linear Single-Branch Word with \texttt{astroend}}
+	
+	The simplest way to write a word is to chain every glyph sequentially from the endpoint of the previous one using \texttt{astroend}. Here, the word \texttt{Lina} starts at \texttt{0,0} with \texttt{\textbackslash astrostart} and advances star along a single path:
+	
+	\vspace{1.2em}
+	
+	\begin{minipage}{0.54\textwidth}
+		\begin{lstlisting}
+\begin{astronymic}
+	\astrostart{0,0}
+	\astroL{0,0}{35}{2.2}
+	\astroI{astroend}{-25}{2.2}
+	\astroN{astroend}{30}{2.2}
+	\astroA{astroend}{-20}{2.2}
+\end{astronymic}
+		\end{lstlisting}
+	\end{minipage}
+	\hfill
+	\begin{minipage}{0.42\textwidth}
+		\centering
+		\begin{astronymic}[0.75]
+			\astrostart{0,0}
+			\astroL{0,0}{35}{2.2}
+			\astroI{astroend}{-25}{2.2}
+			\astroN{astroend}{30}{2.2}
+			\astroA{astroend}{-20}{2.2}
+		\end{astronymic}
+	\end{minipage}
+	
+	\subsection{Branching a Single Word with \texttt{astroend} and \texttt{astroprev}}
+	
+	Instead of chaining every letter linearly, you can branch from \texttt{astroprev} to give a word a compact, star-cluster silhouette. Whenever a star splits into multiple branches, they are always read in \textbf{clockwise order}. Here, the word \textsc{Cindy} begins at \texttt{0,0} with \texttt{\textbackslash astrostart}, steps through \textbf{C}, \textbf{I}, \textbf{N}, and branches back from the origin of \textbf{N} (\texttt{astroprev}) to draw \textbf{D} and \textbf{Y}:
+	
+	\vspace{1.2em}
+	
+	\begin{minipage}{0.54\textwidth}
+		\begin{lstlisting}
+\begin{astronymic}
+	\astrostart{0,0}
+	\astroC{0,0}{166}{2.2}
+	\astroI{astroend}{-120}{2.2}
+	\astroN{astroend}{5}{2.2}
+	\astroD{astroprev}{-80}{2.2}
+	\astroY{astroend}{-25}{2.2}
+\end{astronymic}
+		\end{lstlisting}
+	\end{minipage}
+	\hfill
+	\begin{minipage}{0.42\textwidth}
+		\centering
+		\begin{astronymic}[0.75]
+			\astrostart{0,0}
+			\astroC{0,0}{166}{2.2}
+			\astroI{astroend}{-140}{2.2}
+			\astroN{astroend}{-15}{2.2}
+			\astroD{astroprev}{-110}{2.2}
+			\astroY{astroend}{-25}{2.2}
+		\end{astronymic}
+	\end{minipage}
+	
+	\subsection{Multi-Word Phrase with \texttt{\textbackslash astrospace} and \texttt{\textbackslash astrosave}}
+	
+	Using \texttt{\textbackslash astrosave} lets you bookmark a star early in a constellation and return to it later, while \texttt{\textbackslash astrospace} links separate words across open space:
+	
+	\vspace{1.2em}
+	
+	\begin{minipage}{0.54\textwidth}
+		\begin{lstlisting}
+\begin{astronymic}
+	% Word 1: SOL
+	\astrostart{0,0}
+	\astroS{0,0}{25}{2.2}
+	\astroO{astroend}{-35}{2.2}
+	\astrosave{pivot}
+	\astroL{astroend}{30}{2.2}
+	
+	% Word break from saved star
+	\astrospace{pivot}{-85}{2.0}
+	
+	% Word 2: VA
+	\astroV{astroend}{-15}{2.2}
+	\astroA{astroend}{40}{2.2}
+\end{astronymic}
+		\end{lstlisting}
+	\end{minipage}
+	\hfill
+	\begin{minipage}{0.42\textwidth}
+		\centering
+		\begin{astronymic}[0.75]
+			\astrostart{0,0}
+			\astroS{0,0}{25}{2.2}
+			\astroO{astroend}{-35}{2.2}
+			\astrosave{pivot}
+			\astroL{astroend}{30}{2.2}
+			\astrospace{pivot}{-85}{2.0}
+			\astroV{astroend}{-15}{2.2}
+			\astroA{astroend}{40}{2.2}
+		\end{astronymic}
+	\end{minipage}
+	
+	% ======================================================
+	\section{Internal Geometry Parameters}
+	% ======================================================
+	
+	All visual proportions are stored as internal macros at the top of \texttt{astronymic.sty}. Advanced users can tune these defaults directly inside the \texttt{.sty} file:
+	
+	\begin{center}
+		\begin{tabular}{>{\ttfamily}l >{\ttfamily}l l}
+			\toprule
+			\textrm{\textbf{Macro}} & \textrm{\textbf{Default}} & \textbf{Purpose} \\
+			\midrule
+			\textbackslash astro@mainsize	& 10pt	& Diameter of primary endpoint and vertex stars \\
+			\textbackslash astro@subsize	& 6pt	& Diameter of secondary diacritic sub-stars \\
+			\textbackslash astro@offset		& 6.5pt	& Perpendicular distance of sub-stars \\
+			\textbackslash astro@shorten	& 8pt	& Line gap around primary stars \\
+			\textbackslash astro@circle		& 7pt	& Radius of the \texttt{\textbackslash astrostart} ring \\
+			\textbackslash astro@polydist	& 16pt	& Height of triangular and trapezoidal glyphs \\
+			\textbackslash astro@doublesep	& 1.2pt	& Half-separation of parallel double bond lines \\
+			\textbackslash astro@slashlen	& 5.5pt	& Half-length of the diagonal slashes in \texttt{\textbackslash astroW} \\
+			\textbackslash astro@dashspace	& 2.5pt	& Dash and gap length for \texttt{\textbackslash astrospace} \\
+			\bottomrule	
+		\end{tabular}
+	\end{center}
+	
+	\centering
+	\vfill
+	
+	\begin{astronymic}[1.5]
+		\astrostart{0,0}
+		\astroA{0,0}{-65}{3}
+		\astroS{astroend}{65}{2.8}
+		\astroH[d]{astroprev}{15}{2.3}
+		\astroI{astroend}{75}{2.6}
+		\astroR{astroend}{-15}{2.4}
+		\astroA{astroend}{-80}{2.6}
+	\end{astronymic}
+	
+	\vfill
+	
+\end{document}
